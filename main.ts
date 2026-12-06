@@ -13,8 +13,17 @@ const LINE =
 // Self-check: the gate requires UTF-8 text of 1 to 280 characters,
 // not only whitespace, on a single line.
 const charCount = [...LINE].length; // count code points, not UTF-16 units
+if (charCount < 1) {
+  throw new Error("entry line is empty");
+}
 if (LINE.trim().length === 0) {
   throw new Error("entry line is empty or only whitespace");
+}
+// UTF-8 gate: the file must hold exactly this line as UTF-8 text.
+// A lone surrogate would be silently rewritten to U+FFFD on write,
+// so reject it here instead of letting the output drift from LINE.
+if (Buffer.from(LINE, "utf8").toString("utf8") !== LINE) {
+  throw new Error("entry line is not valid UTF-8 text");
 }
 if (charCount > 280) {
   throw new Error(`entry line is ${charCount} characters, over the 280 limit`);
